@@ -1,0 +1,221 @@
+<Window x:Class="ClashTestCreator.UI.MainDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Clash Test Creator"
+        Height="700" Width="900"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        Background="#F5F5F5">
+
+    <Window.Resources>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Background" Value="#0078D7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#CCCCCC"/>
+                    <Setter Property="Foreground" Value="#666666"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#EEEEEE"/>
+            <Setter Property="Foreground" Value="#333333"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0"
+                   Text="Clash Test Creator"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Margin="0,0,0,10"
+                   Foreground="#0078D7"/>
+
+        <!-- Configuration Section -->
+        <GroupBox Grid.Row="1" Header="Configuration">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Discipline Folder -->
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="Discipline Folder:"
+                           VerticalAlignment="Center"
+                           Margin="5"/>
+                <ComboBox Grid.Row="0" Grid.Column="1"
+                          Name="DisciplineFolderCombo"
+                          IsEditable="True"
+                          Margin="5"/>
+                <Button Grid.Row="0" Grid.Column="2"
+                        Content="Browse..."
+                        Name="BrowseDisciplineButton"
+                        Click="BrowseDisciplineButton_Click"
+                        Style="{StaticResource SecondaryButton}"/>
+
+                <!-- Clash Test Folder -->
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="Clash Test Folder:"
+                           VerticalAlignment="Center"
+                           Margin="5"/>
+                <ComboBox Grid.Row="1" Grid.Column="1"
+                          Name="ClashTestFolderCombo"
+                          IsEditable="True"
+                          Margin="5"/>
+                <Button Grid.Row="1" Grid.Column="2"
+                        Content="Browse..."
+                        Name="BrowseClashTestButton"
+                        Click="BrowseClashTestButton_Click"
+                        Style="{StaticResource SecondaryButton}"/>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="5,10,5,5">
+                    <Button Content="Validate"
+                            Name="ValidateButton"
+                            Click="ValidateButton_Click"/>
+                    <Button Content="Preview Tests"
+                            Name="PreviewButton"
+                            Click="PreviewButton_Click"
+                            IsEnabled="False"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Preview/Results Section -->
+        <GroupBox Grid.Row="2" Header="Preview" Margin="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBox Grid.Row="0"
+                         Name="PreviewTextBox"
+                         IsReadOnly="True"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas"
+                         FontSize="11"
+                         Background="White"
+                         Padding="5"
+                         Text="Click 'Validate' to check your search set structure..."/>
+
+                <StackPanel Grid.Row="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="5">
+                    <TextBlock Name="StatusTextBlock"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               FontWeight="Bold"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Options Section -->
+        <GroupBox Grid.Row="3" Header="Options">
+            <StackPanel>
+                <CheckBox Name="OverwriteCheckBox"
+                          Content="Overwrite existing clash tests"
+                          IsChecked="True"
+                          Margin="5"/>
+                <CheckBox Name="AddTimestampCheckBox"
+                          Content="Add timestamp to test names"
+                          Margin="5"/>
+                <CheckBox Name="ShowSummaryCheckBox"
+                          Content="Show summary after creation"
+                          IsChecked="True"
+                          Margin="5"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Progress Bar -->
+        <ProgressBar Grid.Row="4"
+                     Name="ProgressBar"
+                     Height="25"
+                     Margin="5"
+                     Visibility="Collapsed"/>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="Load Preset..."
+                    Name="LoadPresetButton"
+                    Click="LoadPresetButton_Click"
+                    Style="{StaticResource SecondaryButton}"/>
+
+            <Button Grid.Column="2"
+                    Content="Save Preset..."
+                    Name="SavePresetButton"
+                    Click="SavePresetButton_Click"
+                    Style="{StaticResource SecondaryButton}"/>
+
+            <Button Grid.Column="3"
+                    Content="Create Tests"
+                    Name="CreateButton"
+                    Click="CreateButton_Click"
+                    IsEnabled="False"/>
+
+            <Button Grid.Column="4"
+                    Content="Close"
+                    Name="CloseButton"
+                    Click="CloseButton_Click"
+                    Style="{StaticResource SecondaryButton}"/>
+        </Grid>
+    </Grid>
+</Window>

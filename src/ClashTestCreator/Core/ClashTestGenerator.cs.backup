@@ -1,0 +1,398 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Autodesk.Navisworks.Api;
+using Autodesk.Navisworks.Api.Clash;
+using ClashTestCreator.Models;
+using ComApi = Autodesk.Navisworks.Api.Interop.ComApi;
+using ComApiBridge = Autodesk.Navisworks.Api.ComApi.ComApiBridge;
+
+namespace ClashTestCreator.Core
+{
+    public class ClashTestGenerator
+    {
+        private readonly Document _document;
+        private readonly DocumentClash _documentClash;
+        private readonly SearchSetManager _searchSetManager;
+
+        public event EventHandler<ProgressEventArgs> ProgressChanged;
+        public event EventHandler<TestCreatedEventArgs> TestCreated;
+
+        public ClashTestGenerator(Document document)
+        {
+            _document = document ?? throw new ArgumentNullException(nameof(document));
+            _documentClash = document.GetClash();
+            _searchSetManager = new SearchSetManager(document);
+        }
+
+        /// <summary>
+        /// Generates all unique discipline pair combinations
+        /// </summary>
+        public List<ClashTestPair> GenerateTestPairs(List<DisciplineInfo> disciplines)
+        {
+            var pairs = new List<ClashTestPair>();
+
+            // Only include valid disciplines
+            var validDisciplines = disciplines.Where(d => d.IsValid).ToList();
+
+            for (int i = 0; i < validDisciplines.Count; i++)
+            {
+                for (int j = i + 1; j < validDisciplines.Count; j++)
+                {
+                    pairs.Add(new ClashTestPair(validDisciplines[i], validDisciplines[j]));
+                }
+            }
+
+            return pairs;
+        }
+
+        /// <summary>
+        /// Creates clash tests for all discipline pairs
+        /// </summary>
+        public ClashTestCreationResult CreateClashTests(
+            List<ClashTestPair> testPairs,
+            ClashTestConfig config,
+            Action<int, int, string> progressCallback = null)
+        {
+            var result = new ClashTestCreationResult();
+            int current = 0;
+            int total = testPairs.Count;
+
+            foreach (var pair in testPairs)
+            {
+                current++;
+                string testName = pair.TestName;
+
+                if (config.AddTimestampToTests)
+                {
+                    testName += $" [{DateTime.Now:yyyy-MM-dd HH-mm}]";
+                }
+
+                progressCallback?.Invoke(current, total, $"Creating test: {testName}");
+
+                try
+                {
+                    // Check if test already exists
+                    var existingTest = FindClashTestByName(testName);
+
+                    if (existingTest != null)
+                    {
+                        if (config.SkipExistingTests)
+                        {
+                            result.SkippedTests.Add(testName);
+                            continue;
+                        }
+                        else if (config.OverwriteExistingTests)
+                        {
+                            // Delete existing test
+                            _documentClash.TestsData.Tests.Remove(existingTest);
+                            result.OverwrittenTests.Add(testName);
+                        }
+                    }
+
+                    // Create new clash test
+                    var clashTest = CreateClashTest(pair, testName);
+
+                    if (clashTest != null)
+                    {
+                        result.CreatedTests.Add(testName);
+                        TestCreated?.Invoke(this, new TestCreatedEventArgs(testName, clashTest));
+                    }
+                    else
+                    {
+                        result.FailedTests.Add(testName, "Failed to create clash test");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.FailedTests.Add(testName, ex.Message);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Creates a single clash test with selections
+        /// </summary>
+        private ClashTest CreateClashTest(ClashTestPair pair, string testName)
+        {
+            // Create new clash test
+            var clashTest = new ClashTest
+            {
+                DisplayName = testName
+            };
+
+            // Add to document
+            _documentClash.TestsData.Tests.Add(clashTest);
+
+            // Set test type to Hard (can be customized)
+            clashTest.Kind = ClashTestKind.Hard;
+
+            // Configure left selection
+            ConfigureSelection(clashTest.SelectionA, pair.LeftDiscipline);
+
+            // Configure right selection
+            ConfigureSelection(clashTest.SelectionB, pair.RightDiscipline);
+
+            return clashTest;
+        }
+
+        /// <summary>
+        /// Configures a clash test selection with search sets
+        /// </summary>
+        private void ConfigureSelection(ClashSelection selection, DisciplineInfo discipline)
+        {
+            // Set selection mode to use Sets
+            selection.Selection.Clear();
+
+            if (discipline.SelectionSearchSets.Any())
+            {
+                // Add all search sets from the discipline's clash test folder
+                foreach (var searchSet in discipline.SelectionSearchSets)
+                {
+                    // Use COM API to add search sets to selection
+                    AddSearchSetToSelection(selection, searchSet);
+                }
+            }
+            else
+            {
+                // If no specific search sets, use the discipline search set itself
+                AddSearchSetToSelection(selection, discipline.DisciplineSearchSet);
+            }
+
+            // Set self-intersect to false (don't clash items within same selection)
+            selection.SelfIntersect = false;
+        }
+
+        /// <summary>
+        /// Adds a search set to a clash selection using COM API
+        /// </summary>
+        private void AddSearchSetToSelection(ClashSelection selection, SavedItem searchSet)
+        {
+            try
+            {
+                // Get COM state
+                var comState = ComApiBridge.State;
+
+                // Convert selection to COM object
+                var comSelection = (ComApi.InwOpClashSelection)ComApiBridge.ToInwOpClashSelection(selection);
+
+                // Get the search set as COM object
+                var savedViewpoint = _document.SavedViewpoints.Value;
+                var comSavedViewpoint = (ComApi.InwOpState)ComApiBridge.ToInwOpState(savedViewpoint);
+
+                // Find the search set in COM
+                var comSearchSet = FindComSearchSet(comSavedViewpoint, searchSet.DisplayName);
+
+                if (comSearchSet != null)
+                {
+                    // Create selection source
+                    var selectionSource = (ComApi.InwOpFindSelection)comState.ObjectFactory(
+                        ComApi.nwEObjectType.eObjectType_nwOpFindSelection);
+
+                    selectionSource.SetPath(comSearchSet);
+
+                    // Add to clash selection
+                    comSelection.SetSelection(selectionSource);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Fallback: try using the managed API
+                System.Diagnostics.Debug.WriteLine($"COM API failed, using fallback: {ex.Message}");
+
+                // Add search set to selection tree
+                var selectionSources = selection.Selection;
+                selectionSources.Clear();
+
+                // This adds the search set as a selection source
+                // Note: This is a simplified approach - full implementation would need proper COM interop
+                selection.SelectionSources.Add(new SelectionSource(searchSet));
+            }
+        }
+
+        /// <summary>
+        /// Finds a search set in COM API hierarchy
+        /// </summary>
+        private ComApi.InwOpFindSpec FindComSearchSet(ComApi.InwOpState state, string searchSetName)
+        {
+            try
+            {
+                var rootItem = state.SavedViewpoints();
+                return FindComSearchSetRecursive(rootItem, searchSetName);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private ComApi.InwOpFindSpec FindComSearchSetRecursive(object parent, string searchSetName)
+        {
+            try
+            {
+                if (parent is ComApi.InwOpFindSpec findSpec)
+                {
+                    if (findSpec.name == searchSetName)
+                        return findSpec;
+                }
+
+                if (parent is ComApi.InwOpFindFolder folder)
+                {
+                    foreach (ComApi.InwOpFindSpec child in folder.Contents())
+                    {
+                        var found = FindComSearchSetRecursive(child, searchSetName);
+                        if (found != null)
+                            return found;
+                    }
+                }
+
+                if (parent is ComApi.InwGUIPropertyNode node)
+                {
+                    foreach (var child in node.Children())
+                    {
+                        var found = FindComSearchSetRecursive(child, searchSetName);
+                        if (found != null)
+                            return found;
+                    }
+                }
+            }
+            catch { }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Finds an existing clash test by name
+        /// </summary>
+        private ClashTest FindClashTestByName(string testName)
+        {
+            foreach (ClashTest test in _documentClash.TestsData.Tests)
+            {
+                if (test.DisplayName.Equals(testName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return test;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Deletes all clash tests that were created by this tool
+        /// </summary>
+        public int DeleteTestsByPattern(List<string> testNames)
+        {
+            int deletedCount = 0;
+
+            var testsToDelete = new List<ClashTest>();
+
+            foreach (ClashTest test in _documentClash.TestsData.Tests)
+            {
+                if (testNames.Contains(test.DisplayName))
+                {
+                    testsToDelete.Add(test);
+                }
+            }
+
+            foreach (var test in testsToDelete)
+            {
+                _documentClash.TestsData.Tests.Remove(test);
+                deletedCount++;
+            }
+
+            return deletedCount;
+        }
+    }
+
+    public class ClashTestCreationResult
+    {
+        public List<string> CreatedTests { get; set; }
+        public List<string> SkippedTests { get; set; }
+        public List<string> OverwrittenTests { get; set; }
+        public Dictionary<string, string> FailedTests { get; set; }
+
+        public ClashTestCreationResult()
+        {
+            CreatedTests = new List<string>();
+            SkippedTests = new List<string>();
+            OverwrittenTests = new List<string>();
+            FailedTests = new Dictionary<string, string>();
+        }
+
+        public int TotalProcessed => CreatedTests.Count + SkippedTests.Count + OverwrittenTests.Count + FailedTests.Count;
+        public bool HasFailures => FailedTests.Any();
+        public bool IsSuccessful => !HasFailures && (CreatedTests.Any() || OverwrittenTests.Any());
+
+        public string GetSummary()
+        {
+            var lines = new List<string>
+            {
+                "=== Clash Test Creation Summary ===",
+                "",
+                $"Total Processed: {TotalProcessed}",
+                $"Successfully Created: {CreatedTests.Count}",
+                $"Overwritten: {OverwrittenTests.Count}",
+                $"Skipped: {SkippedTests.Count}",
+                $"Failed: {FailedTests.Count}",
+                ""
+            };
+
+            if (CreatedTests.Any())
+            {
+                lines.Add("Created Tests:");
+                lines.AddRange(CreatedTests.Select(t => $"  ✓ {t}"));
+                lines.Add("");
+            }
+
+            if (OverwrittenTests.Any())
+            {
+                lines.Add("Overwritten Tests:");
+                lines.AddRange(OverwrittenTests.Select(t => $"  ↻ {t}"));
+                lines.Add("");
+            }
+
+            if (SkippedTests.Any())
+            {
+                lines.Add("Skipped Tests:");
+                lines.AddRange(SkippedTests.Select(t => $"  - {t}"));
+                lines.Add("");
+            }
+
+            if (FailedTests.Any())
+            {
+                lines.Add("Failed Tests:");
+                lines.AddRange(FailedTests.Select(kvp => $"  ✗ {kvp.Key}: {kvp.Value}"));
+            }
+
+            return string.Join("\n", lines);
+        }
+    }
+
+    public class ProgressEventArgs : EventArgs
+    {
+        public int Current { get; set; }
+        public int Total { get; set; }
+        public string Message { get; set; }
+        public double Percentage => Total > 0 ? (double)Current / Total * 100 : 0;
+
+        public ProgressEventArgs(int current, int total, string message)
+        {
+            Current = current;
+            Total = total;
+            Message = message;
+        }
+    }
+
+    public class TestCreatedEventArgs : EventArgs
+    {
+        public string TestName { get; set; }
+        public ClashTest ClashTest { get; set; }
+
+        public TestCreatedEventArgs(string testName, ClashTest clashTest)
+        {
+            TestName = testName;
+            ClashTest = clashTest;
+        }
+    }
+}

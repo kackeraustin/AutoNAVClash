@@ -1,0 +1,11 @@
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\ClashTestCreator.csproj.AssemblyReference.cache
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\UI\MainDialog.baml
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\UI\MainDialog.g.cs
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\ClashTestCreator_MarkupCompile.cache
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\ClashTestCreator.g.resources
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\ClashTestCreator.csproj.CoreCompileInputs.cache
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\bin\Release\ClashTestCreator.addin
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\bin\Release\ClashTestCreator.dll
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\bin\Release\ClashTestCreator.pdb
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\ClashTestCreator.dll
+C:\Users\minio\source\Navisworks 2024 Clash Test Creator\src\ClashTestCreator\obj\Release\ClashTestCreator.pdb

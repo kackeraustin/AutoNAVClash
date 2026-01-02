@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPlugin>
+  <PluginId>ClashTestCreator.Plugin</PluginId>
+  <DisplayName>Clash Test Creator</DisplayName>
+  <Description>Automates clash test creation based on search set folder structure</Description>
+  <Author>Your Company</Author>
+  <SupportedProducts>
+    <Product>Navisworks Manage 2024</Product>
+    <Product>Navisworks Simulate 2024</Product>
+  </SupportedProducts>
+  <Version>1.0.0</Version>
+  <AddIn>
+    <Assembly>Contents\ClashTestCreator.dll</Assembly>
+    <FullClassName>ClashTestCreator.ClashTestCreatorCommand</FullClassName>
+  </AddIn>
+</ApplicationPlugin>
