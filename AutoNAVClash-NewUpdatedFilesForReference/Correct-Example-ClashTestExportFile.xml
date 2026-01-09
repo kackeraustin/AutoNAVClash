@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<exchange xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://download.autodesk.com/us/navisworks/schemas/nw-exchange-12.0.xsd" units="ft" filename="" filepath="">
+  <batchtest name="Correct-Example-ClashTestResult" internal_name="Correct-Example-ClashTestResult" units="ft">
+    <clashtests>
+      <clashtest name="DBS vs PAG" test_type="hard" status="new" tolerance="0.0000000000" merge_composites="0">
+        <linkage mode="none"/>
+        <left>
+          <clashselection selfintersect="0" primtypes="1">
+            <locator>lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Beams;lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Braces;lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Columns;lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Floors;lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Foundation Slabs;lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Isolated Foundations;lcop_selection_set_tree/2. CLASH SETS/DBS/Analytical Walls;lcop_selection_set_tree/2. CLASH SETS/DBS/Floors;lcop_selection_set_tree/2. CLASH SETS/DBS/Lines;lcop_selection_set_tree/2. CLASH SETS/DBS/Structural Columns;lcop_selection_set_tree/2. CLASH SETS/DBS/Structural Foundations;lcop_selection_set_tree/2. CLASH SETS/DBS/Structural Framing;lcop_selection_set_tree/2. CLASH SETS/DBS/Walls</locator>
+          </clashselection>
+        </left>
+        <right>
+          <clashselection selfintersect="0" primtypes="1">
+            <locator>lcop_selection_set_tree/2. CLASH SETS/PAG/Generic Models</locator>
+          </clashselection>
+        </right>
+        <rules/>
+      </clashtest>
+    </clashtests>
+    <selectionsets>
+      <viewfolder name="1. DISCIPLINES" guid="6996662a-b227-4faf-9232-4d8ce4560d29">
+        <selectionset name="DBS" guid="9a596a39-21e2-43fc-adca-46560e74fa73">
+          <findspec mode="all" disjoint="1">
+            <conditions>
+              <condition test="wildcard" flags="10">
+                <category>
+                  <name internal="">Item</name>
+                </category>
+                <property>
+                  <name internal="">Name</name>
+                </property>
+                <value>
+                  <data type="wstring">*DBS*</data>
+                </value>
+              </condition>
+            </conditions>
+            <locator>/</locator>
+          </findspec>
+        </selectionset>
+        <selectionset name="PAG" guid="607d07f3-8beb-4426-b845-579049cea4c4">
+          <findspec mode="all" disjoint="1">
+            <conditions>
+              <condition test="wildcard" flags="10">
+                <category>
+                  <name internal="">Item</name>
+                </category>
+                <property>
+                  <name internal="">Name</name>
+                </property>
+                <value>
+                  <data type="wstring">*PAG*</data>
+                </value>
+              </condition>
+            </conditions>
+            <locator>/</locator>
+          </findspec>
+        </selectionset>
+      </viewfolder>
+      <viewfolder name="2. CLASH SETS" guid="84873f33-bf40-481b-9a7c-ffb7577f1126">
+        <viewfolder name="DBS" guid="f7a8f3f8-33c0-4c05-a67c-ca69bc38e648">
+          <selectionset name="Analytical Beams" guid="9f86b155-d82c-48fa-9778-bb10036e5d76">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Beams</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Analytical Braces" guid="65b99b12-8783-4fd4-b970-55f9f5f91fcf">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Braces</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Analytical Columns" guid="6ad95745-0262-4ede-b88c-febf5d3a4a6a">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Columns</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Analytical Floors" guid="8f41a512-2d13-4524-8e4e-8a6324287e07">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Floors</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Analytical Foundation Slabs" guid="71de828a-f945-414f-9d34-1711ba2e173d">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Foundation Slabs</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Analytical Isolated Foundations" guid="3a90f26b-ef14-4751-a62c-b8734e52a6e4">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Isolated Foundations</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Analytical Walls" guid="de4155f6-1dcf-4c01-8545-b998b76d9bc3">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Analytical Walls</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Floors" guid="d0063f6d-e234-41ef-bf49-8345939aaa85">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Floors</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Lines" guid="b6837e92-e392-4e66-9372-9ce0265aa5d5">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Lines</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Structural Columns" guid="0ddab9d0-d83c-4295-9548-2cf942a86ccc">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Structural Columns</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Structural Foundations" guid="86eaea61-371e-4574-b2cd-42443e84ab42">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Structural Foundations</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Structural Framing" guid="b063e764-c84a-425e-881a-e8c957c7f99b">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Structural Framing</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+          <selectionset name="Walls" guid="93bf6698-e2fc-43e3-8844-57387dcc185e">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Walls</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+        </viewfolder>
+        <viewfolder name="PAG" guid="2d5afa16-8c99-4c93-9e88-925e411a8e8a">
+          <selectionset name="Generic Models" guid="647775f1-6316-4506-a66d-d3ed609bb35d">
+            <findspec mode="all" disjoint="1">
+              <conditions>
+                <condition test="equals" flags="10">
+                  <category>
+                    <name internal="">Element</name>
+                  </category>
+                  <property>
+                    <name internal="">Category</name>
+                  </property>
+                  <value>
+                    <data type="wstring">Generic Models</data>
+                  </value>
+                </condition>
+              </conditions>
+            </findspec>
+          </selectionset>
+        </viewfolder>
+      </viewfolder>
+    </selectionsets>
+  </batchtest>
+</exchange>
