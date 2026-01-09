@@ -97,43 +97,53 @@ namespace ClashTestCreator.Core
                     newTestCopy.DisplayName = testName;
                     newTestCopy.TestType = ClashTestType.Hard;
 
-                    // Build model item collection for left selection
-                    var leftItems = new ModelItemCollection();
+                    // Set left selection using search set references
                     if (pair.LeftDiscipline.SelectionSearchSets.Any())
                     {
-                        foreach (var searchSet in pair.LeftDiscipline.SelectionSearchSets)
+                        // Reference the search sets directly
+                        var leftSearchSets = pair.LeftDiscipline.SelectionSearchSets
+                            .Where(ss => ss is SelectionSet)
+                            .Cast<SelectionSet>()
+                            .ToList();
+
+                        if (leftSearchSets.Any())
                         {
-                            if (searchSet is SelectionSet selSet)
+                            newTestCopy.SelectionA.SelectionSource.SearchSets.Clear();
+                            foreach (var searchSet in leftSearchSets)
                             {
-                                AddSelectionSetItems(selSet, leftItems);
+                                newTestCopy.SelectionA.SelectionSource.SearchSets.Add(searchSet);
                             }
                         }
                     }
                     else if (pair.LeftDiscipline.DisciplineSearchSet is SelectionSet discSet)
                     {
-                        AddSelectionSetItems(discSet, leftItems);
+                        newTestCopy.SelectionA.SelectionSource.SearchSets.Clear();
+                        newTestCopy.SelectionA.SelectionSource.SearchSets.Add(discSet);
                     }
 
-                    // Build model item collection for right selection
-                    var rightItems = new ModelItemCollection();
+                    // Set right selection using search set references
                     if (pair.RightDiscipline.SelectionSearchSets.Any())
                     {
-                        foreach (var searchSet in pair.RightDiscipline.SelectionSearchSets)
+                        // Reference the search sets directly
+                        var rightSearchSets = pair.RightDiscipline.SelectionSearchSets
+                            .Where(ss => ss is SelectionSet)
+                            .Cast<SelectionSet>()
+                            .ToList();
+
+                        if (rightSearchSets.Any())
                         {
-                            if (searchSet is SelectionSet selSet)
+                            newTestCopy.SelectionB.SelectionSource.SearchSets.Clear();
+                            foreach (var searchSet in rightSearchSets)
                             {
-                                AddSelectionSetItems(selSet, rightItems);
+                                newTestCopy.SelectionB.SelectionSource.SearchSets.Add(searchSet);
                             }
                         }
                     }
                     else if (pair.RightDiscipline.DisciplineSearchSet is SelectionSet discSet)
                     {
-                        AddSelectionSetItems(discSet, rightItems);
+                        newTestCopy.SelectionB.SelectionSource.SearchSets.Clear();
+                        newTestCopy.SelectionB.SelectionSource.SearchSets.Add(discSet);
                     }
-
-                    // Set selections
-                    newTestCopy.SelectionA.Selection.CopyFrom(leftItems);
-                    newTestCopy.SelectionB.Selection.CopyFrom(rightItems);
 
                     // Add the new test to the document
                     if (existingTest != null && config.OverwriteExistingTests)
@@ -161,21 +171,6 @@ namespace ClashTestCreator.Core
             }
 
             return result;
-        }
-
-        /// <summary>
-        /// Helper method to add items from a SelectionSet to a ModelItemCollection
-        /// </summary>
-        private void AddSelectionSetItems(SelectionSet selectionSet, ModelItemCollection targetCollection)
-        {
-            if (selectionSet.HasExplicitModelItems)
-            {
-                targetCollection.AddRange(selectionSet.ExplicitModelItems);
-            }
-            else if (selectionSet.HasSearch)
-            {
-                targetCollection.AddRange(selectionSet.Search.FindAll(_document, false));
-            }
         }
 
         /// <summary>
